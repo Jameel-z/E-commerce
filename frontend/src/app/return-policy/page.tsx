@@ -2,12 +2,15 @@ import { Metadata } from "next";
 import { UnifiedLayout } from "@/shared/components";
 import Link from "next/link";
 
+const META_DESCRIPTION =
+  "961shop accepts returns only for defective, damaged, or incorrect items reported within 48 hours of delivery, with free collection and a replacement or full refund. Product warranties are serviced by the distributor in Lebanon through 961shop.";
+
 export const metadata: Metadata = {
-  title: "Return Policy | 961shop",
-  description: "961shop accepts returns only for defective, damaged, or incorrect items reported within 48 hours of delivery, with free collection and a replacement or full refund.",
+  title: "Return & Warranty Policy | 961shop",
+  description: META_DESCRIPTION,
   openGraph: {
-    title: "Return Policy | 961shop",
-    description: "961shop accepts returns only for defective, damaged, or incorrect items reported within 48 hours of delivery, with free collection and a replacement or full refund.",
+    title: "Return & Warranty Policy | 961shop",
+    description: META_DESCRIPTION,
     url: "https://961shop.com/return-policy",
     siteName: "961shop",
     type: "website",
@@ -17,7 +20,7 @@ export const metadata: Metadata = {
   },
 };
 
-const LAST_UPDATED = "November 19, 2026";
+const LAST_UPDATED = "November 28, 2026";
 const SITE_NAME = "961shop";
 const SITE_URL = "https://961shop.com";
 const CONTACT_EMAIL = "support@961shop.com";
@@ -29,14 +32,14 @@ export default function ReturnPolicyPage() {
     <UnifiedLayout
       pageHeaderProps={{
         backButton: { label: "Back to Home", href: "/" },
-        title: "Return Policy",
+        title: "Return & Warranty Policy",
       }}
     >
       <div className="w-full max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
         {/* Header */}
         <div className="mb-8 border-b border-border pb-6">
           <h1 className="text-2xl sm:text-3xl font-bold text-foreground mb-2">
-            Return & Refund Policy
+            Return, Refund & Warranty Policy
           </h1>
           <p className="text-sm text-muted-foreground">Last updated: {LAST_UPDATED}</p>
           <p className="mt-3 text-muted-foreground text-sm leading-relaxed">
@@ -67,7 +70,7 @@ export default function ReturnPolicyPage() {
             <ol className="list-decimal pl-5 space-y-1.5">
               <li>
                 Contact us within <strong>48 hours</strong> of delivery via WhatsApp at{" "}
-                <a href={`https://wa.me/${WHATSAPP.replace(/\s+/g, "")}`} className="text-primary underline underline-offset-2">
+                <a href={`https://wa.me/${WHATSAPP.replace(/[\s+]/g, "")}`} className="text-primary underline underline-offset-2">
                   {WHATSAPP}
                 </a>{" "}
                 or email{" "}
@@ -92,11 +95,61 @@ export default function ReturnPolicyPage() {
             </ul>
           </Section>
 
-          <Section id="contact" title="4. Contact Us">
-            <p>For any return or refund questions, reach us through:</p>
+          <Section id="warranty" title="4. Warranty">
+            <p>
+              Some products include a warranty. The warranty period is different for each
+              product (for example, 3 months or 1 year) and is stated in that product&apos;s
+              description.
+            </p>
+            <ul>
+              <li>
+                Warranties are provided and serviced by the product&apos;s{" "}
+                <strong>distributor in Lebanon</strong>, not by {SITE_NAME} or by the brand
+                directly.
+              </li>
+              <li>
+                The warranty period starts on the <strong>date of delivery</strong>.
+              </li>
+              <li>
+                <strong>Within 48 hours of delivery:</strong> a defective item is handled under
+                this Return Policy (sections 1–3 above), with free collection and a replacement
+                or full refund.
+              </li>
+              <li>
+                <strong>After 48 hours, during the warranty period:</strong> contact{" "}
+                <strong>us</strong>, not the distributor, via WhatsApp at{" "}
+                <a href={`https://wa.me/${WHATSAPP.replace(/[\s+]/g, "")}`} className="text-primary underline underline-offset-2">
+                  {WHATSAPP}
+                </a>{" "}
+                or email{" "}
+                <a href={`mailto:${CONTACT_EMAIL}`} className="text-primary underline underline-offset-2">
+                  {CONTACT_EMAIL}
+                </a>
+                , with your order number and a description or photos of the problem. We
+                arrange the claim with the distributor and keep you updated.
+              </li>
+              <li>
+                For warranty claims, you <strong>drop off</strong> the item at the location we
+                confirm with you. Free collection applies only to returns within 48 hours.
+              </li>
+              <li>
+                Repair or replacement under warranty follows the distributor&apos;s warranty
+                terms.
+              </li>
+            </ul>
+            <p>The warranty does <strong>not</strong> cover:</p>
+            <ul>
+              <li>Physical damage, such as drops, cracks, or bent parts.</li>
+              <li>Liquid damage.</li>
+              <li>Items that have been repaired by anyone other than the distributor.</li>
+            </ul>
+          </Section>
+
+          <Section id="contact" title="5. Contact Us">
+            <p>For any return, refund, or warranty questions, reach us through:</p>
             <div className="mt-3 p-4 bg-muted rounded-lg text-sm space-y-1">
               <p><strong>WhatsApp:</strong>{" "}
-                <a href={`https://wa.me/${WHATSAPP.replace(/\s+/g, "")}`} className="text-primary underline underline-offset-2">
+                <a href={`https://wa.me/${WHATSAPP.replace(/[\s+]/g, "")}`} className="text-primary underline underline-offset-2">
                   {WHATSAPP}
                 </a>
               </p>

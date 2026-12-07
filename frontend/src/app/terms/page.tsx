@@ -312,18 +312,20 @@ export default function TermsPage() {
           </Section>
 
           {/* 11. Disclaimer */}
-          <Section id="disclaimer" title="11. Disclaimer of Warranties">
+          <Section id="disclaimer" title="11. Website Disclaimer">
             <p>
-              The website and its contents are provided on an &quot;as is&quot; and
-              &quot;as available&quot; basis without any warranties of any kind, either
-              express or implied. To the fullest extent permitted by law,{" "}
-              {SITE_NAME} disclaims all warranties including but not limited to
-              implied warranties of merchantability, fitness for a particular
-              purpose, and non-infringement.
+              The website itself is provided on an &quot;as is&quot; and &quot;as
+              available&quot; basis. We do not warrant that the website will be
+              uninterrupted, error-free, or free of viruses or other harmful
+              components.
             </p>
             <p>
-              We do not warrant that the website will be uninterrupted,
-              error-free, or free of viruses or other harmful components.
+              This section covers the website only. Defective items and product
+              warranties are covered by our{" "}
+              <Link href="/return-policy#warranty" className="text-primary underline underline-offset-2">
+                Return &amp; Warranty Policy
+              </Link>
+              .
             </p>
           </Section>
 

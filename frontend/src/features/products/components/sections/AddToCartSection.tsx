@@ -151,8 +151,12 @@ export function AddToCartSection({
         <ShieldCheck className="h-5 w-5 text-primary flex-shrink-0 mt-0.5" />
         <p className="text-xs text-muted-foreground leading-relaxed">
           <strong className="text-foreground">Genuine Products Guaranteed.</strong> We
-          source directly from authorized distributors, and eligible products include
-          manufacturer warranty coverage (terms vary by product and distributor).
+          source directly from authorized distributors. Where a product includes a
+          warranty, it is serviced by the distributor in Lebanon through us, and the
+          period is stated in the description.{" "}
+          <Link href="/return-policy#warranty" className="text-primary underline underline-offset-2">
+            Warranty policy
+          </Link>
         </p>
       </div>
     </div>
