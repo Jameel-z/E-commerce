@@ -4,6 +4,16 @@ const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://961shop.com";
 const SITE_NAME = "961shop.com";
 const CURRENCY = "USD";
 
+// Must match the return policy in Merchant Center: Lebanon, defective products
+// only (no change-of-mind returns, no exchanges), free collection.
+const RETURN_POLICY = {
+  "@type": "MerchantReturnPolicy",
+  applicableCountry: "LB",
+  returnPolicyCategory: "https://schema.org/MerchantReturnNotPermitted",
+  itemDefectReturnFees: "https://schema.org/FreeReturn",
+  merchantReturnLink: `${SITE_URL}/return-policy`,
+};
+
 export function getOrganizationSchema() {
   return {
     "@context": "https://schema.org",
@@ -29,6 +39,7 @@ export function getOrganizationSchema() {
       contactType: "customer service",
       email: "support@961shop.com",
     },
+    hasMerchantReturnPolicy: RETURN_POLICY,
   };
 }
 
@@ -122,6 +133,7 @@ export function getProductSchema(product: ProductDetail) {
           },
         },
       },
+      hasMerchantReturnPolicy: RETURN_POLICY,
     },
   };
 
