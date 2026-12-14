@@ -29,10 +29,16 @@ FROM node:20-alpine AS runner
 WORKDIR /app
 ENV NODE_ENV=production
 
-COPY --from=builder /app/.next/standalone ./
-COPY --from=builder /app/.next/static ./.next/static
-RUN mkdir -p ./public
-COPY --from=builder /app/public ./public
+ENV NEXT_TELEMETRY_DISABLED=1
+
+COPY --from=builder --chown=node:node /app/.next/standalone ./
+COPY --from=builder --chown=node:node /app/.next/static ./.next/static
+COPY --from=builder --chown=node:node /app/public ./public
+
+# The server writes its page and image cache under .next/cache.
+RUN mkdir -p .next/cache && chown -R node:node .next
+
+USER node
 
 EXPOSE 3000
 CMD ["node", "server.js"]

@@ -29,9 +29,9 @@ const POSITION_MAP: Record<BannerPosition, PosCss> = {
 
 const DEFAULT_BANNER: Banner = {
   id: 0,
-  title: "Shop Smart, Live Better",
-  subtitle: "Discover amazing tech products at unbeatable prices.",
-  cta_text: "Start Shopping",
+  title: "961shop",
+  subtitle: "Laptops, computers, networking, CCTV and accessories, delivered across Lebanon.",
+  cta_text: "Browse Products",
   cta_link: "/products",
   media_url: "",
   media_type: "image",
@@ -63,9 +63,9 @@ function BannerSlide({
       <div className={`absolute inset-0 flex ${pos.container}`}>
         <div className={`max-w-2xl ${pos.content} ${hasMedia ? "text-white" : "text-foreground"}`}>
           {banner.title && (
-            <h1 className={`text-[clamp(0.85rem,3.5vw,3.75rem)] font-bold mb-[0.4em] leading-tight tracking-tight drop-shadow-md ${hasMedia ? "text-white" : ""}`}>
+            <h2 className={`text-[clamp(0.85rem,3.5vw,3.75rem)] font-bold mb-[0.4em] leading-tight tracking-tight drop-shadow-md ${hasMedia ? "text-white" : ""}`}>
               {banner.title}
-            </h1>
+            </h2>
           )}
           {banner.subtitle && (
             <p className={`text-[clamp(0.6rem,1.5vw,1.25rem)] mb-[0.8em] leading-relaxed drop-shadow-sm ${hasMedia ? "text-white/90" : "text-muted-foreground"}`}>
@@ -121,7 +121,7 @@ function BannerSlide({
       {hasOverlay && (
         <div className={`max-w-2xl ${pos.content} text-foreground`}>
           {banner.title && (
-            <h1 className="text-[clamp(1.25rem,4vw,3.75rem)] font-bold mb-[0.4em] leading-tight tracking-tight">{banner.title}</h1>
+            <h2 className="text-[clamp(1.25rem,4vw,3.75rem)] font-bold mb-[0.4em] leading-tight tracking-tight">{banner.title}</h2>
           )}
           {banner.subtitle && (
             <p className="text-[clamp(0.75rem,1.8vw,1.25rem)] mb-[0.8em] leading-relaxed text-muted-foreground">{banner.subtitle}</p>

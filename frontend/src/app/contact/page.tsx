@@ -2,7 +2,7 @@ import { Metadata } from "next";
 import { UnifiedLayout } from "@/shared/components";
 import Link from "next/link";
 import { Phone, Mail, MessageCircle, MapPin } from "lucide-react";
-import { CONTACT } from "@/shared/constants/config";
+import { CONTACT, DEFAULT_OG_IMAGE } from "@/shared/constants/config";
 
 export const metadata: Metadata = {
   title: "Contact Us | 961shop",
@@ -14,6 +14,7 @@ export const metadata: Metadata = {
       "Get in touch with 961shop. Reach us by phone, WhatsApp, or email.",
     url: "https://961shop.com/contact",
     siteName: "961shop",
+    images: [DEFAULT_OG_IMAGE],
     type: "website",
   },
   alternates: {
@@ -31,6 +32,7 @@ export default function ContactPage() {
       pageHeaderProps={{
         backButton: { label: "Back to Home", href: "/" },
         title: "Contact Us",
+        titleAs: "p",
       }}
     >
       <div className="w-full max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 py-10">

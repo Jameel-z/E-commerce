@@ -1,5 +1,4 @@
-export const dynamic = "force-dynamic";
-
+import type { Metadata } from "next";
 import {
   UnifiedLayout,
   HeroSection,
@@ -8,62 +7,69 @@ import {
   CategoryProductRowsSection,
   ShopByCategoriesSection,
 } from "@/shared/components";
+import { FaqSection } from "@/shared/components/sections/FaqSection";
 import type { Banner } from "@/lib/api";
 import type { Category, Product } from "@/shared/types";
+import { API_BASE_URL } from "@/shared/constants/config";
+import { STORE_FAQ } from "@/shared/constants/faq";
+import { getFaqSchema, serializeJsonLd } from "@/shared/utils/schema";
 
-const API = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000";
+// Rebuilt in the background at most every five minutes, so the page is served
+// from cache (and cacheable by the CDN) instead of rendered on every request.
+export const revalidate = 300;
 
-async function fetchBanners(): Promise<Banner[]> {
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+  openGraph: { url: "/" },
+};
+
+async function fetchJson<T>(path: string): Promise<T | null> {
   try {
-    const res = await fetch(`${API}/banners/`, { next: { revalidate: 300 } });
-    if (!res.ok) return [];
-    return res.json();
+    const res = await fetch(`${API_BASE_URL}${path}`, {
+      next: { revalidate },
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!res.ok) return null;
+    return (await res.json()) as T;
   } catch {
-    return [];
-  }
-}
-
-async function fetchFeaturedProducts(): Promise<Product[]> {
-  try {
-    const res = await fetch(`${API}/products/featured`, { next: { revalidate: 300 } });
-    if (!res.ok) return [];
-    return res.json();
-  } catch {
-    return [];
+    return null;
   }
 }
 
 async function fetchCategories(): Promise<Category[]> {
-  try {
-    const featured = await fetch(`${API}/categories/featured`, { next: { revalidate: 300 } });
-    if (featured.ok) {
-      const cats: Category[] = await featured.json();
-      if (cats.length >= 2) return cats;
-    }
-  } catch {}
-  try {
-    const res = await fetch(`${API}/categories/`, { next: { revalidate: 300 } });
-    if (!res.ok) return [];
-    return res.json();
-  } catch {
-    return [];
-  }
+  const featured = await fetchJson<Category[]>("/categories/featured");
+  if (featured && featured.length >= 2) return featured;
+  return (await fetchJson<Category[]>("/categories/")) ?? [];
 }
 
 export default async function HomePage() {
   const [banners, featuredProducts, categories] = await Promise.all([
-    fetchBanners(),
-    fetchFeaturedProducts(),
+    fetchJson<Banner[]>("/banners/"),
+    fetchJson<Product[]>("/products/featured"),
     fetchCategories(),
   ]);
 
   return (
     <UnifiedLayout>
-      <HeroSection banners={banners} />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(getFaqSchema(STORE_FAQ)) }}
+      />
+      <HeroSection banners={banners ?? []} />
+      <section className="bg-muted/30 pt-5 px-4 text-center">
+        <h1 className="text-lg sm:text-xl font-bold text-foreground">
+          Laptops, Computers, Networking &amp; CCTV in Lebanon
+        </h1>
+        <p className="mt-1 text-xs sm:text-sm text-muted-foreground">
+          Free delivery across Lebanon in 1–4 business days. Cash on delivery.
+          Prices in US Dollars, VAT included.
+        </p>
+      </section>
       <ShopByCategoriesSection initialCategories={categories} />
-      <FeaturedProductsSection products={featuredProducts} loading={false} error={null} />
+      <FeaturedProductsSection products={featuredProducts ?? []} loading={false} error={null} />
       <CategoryProductRowsSection />
       <FeaturesSection />
+      <FaqSection items={STORE_FAQ} />
     </UnifiedLayout>
   );
 }

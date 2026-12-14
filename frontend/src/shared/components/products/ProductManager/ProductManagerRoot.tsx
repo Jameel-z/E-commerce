@@ -13,6 +13,7 @@ import { apiClient } from "@/lib/api";
 import { Category } from "@/shared/types/api.types";
 import { ProductManagerProvider } from "./ProductManagerContext";
 import { ProductFiltersState, SortOption } from "@/shared/types/product.types";
+import type { ListingView } from "@/shared/utils/product-listing";
 
 type ChildrenFunction = (context: {
   isLoading: boolean;
@@ -25,6 +26,12 @@ interface ProductManagerRootProps {
   defaultFilters?: Partial<ProductFiltersState>;
   defaultSort?: SortOption;
   defaultPageSize?: number;
+  /**
+   * The page of products the server already rendered for the current URL.
+   * Shown until the full catalog has loaded in the browser, so the first HTML
+   * contains real product links instead of loading placeholders.
+   */
+  initialView?: ListingView | null;
 }
 
 export function ProductManagerRoot({
@@ -32,6 +39,7 @@ export function ProductManagerRoot({
   defaultFilters,
   defaultSort,
   defaultPageSize,
+  initialView,
 }: ProductManagerRootProps) {
   // The URL's `search` param is the single source of truth for the active
   // search term (SearchBar/useProductFilters both write it there). Reading
@@ -70,9 +78,11 @@ export function ProductManagerRoot({
     defaultPageSize,
   });
 
+  const serverView = isLoading && initialView ? initialView : null;
+
   const contextValue = {
     products,
-    isLoading,
+    isLoading: serverView ? false : isLoading,
     error,
     filters,
     setFilters,
@@ -85,8 +95,8 @@ export function ProductManagerRoot({
     setPageSize,
     filteredProducts,
     sortedProducts,
-    paginatedProducts,
-    totalPages,
+    paginatedProducts: serverView ? serverView.products : paginatedProducts,
+    totalPages: serverView ? serverView.totalPages : totalPages,
     refetch,
   };
 

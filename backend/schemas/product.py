@@ -6,6 +6,18 @@ from pydantic import Field, field_validator, ConfigDict
 from fastapi import UploadFile
 from .base import BaseSchema, TimestampSchema
 from core.utils import generate_static_url
+from core.sanitize import sanitize_rich_text
+
+
+class RichTextMixin:
+    """Sanitises the rich-text fields both when they are saved and when they
+    are returned, so HTML stored before sanitising existed is covered too."""
+
+    @field_validator("description", "full_description", mode="before", check_fields=False)
+    @classmethod
+    def _sanitize_rich_text(cls, v):
+        return sanitize_rich_text(v) if isinstance(v, str) else v
+
 
 if TYPE_CHECKING:
     from .category import Category
@@ -39,7 +51,7 @@ class ProductImage(ProductImageBase):
     def make_full_url(cls, v):
         return generate_static_url(v)
 
-class ProductList(BaseSchema):
+class ProductList(RichTextMixin, BaseSchema):
     """Schema for product list view (main page)"""
     id: int
     name: str
@@ -62,6 +74,7 @@ class ProductList(BaseSchema):
     is_featured: bool = False
     featured_order: int = 0
     created_at: datetime
+    updated_at: Optional[datetime] = None
 
     model_config = ConfigDict(
         from_attributes=True,
@@ -80,7 +93,7 @@ class ProductList(BaseSchema):
         }
     )
 
-class ProductBase(BaseSchema):
+class ProductBase(RichTextMixin, BaseSchema):
     """Base schema containing common product fields"""
     name: str = Field(
         ...,
@@ -136,7 +149,7 @@ class ProductCreate(ProductBase):
             raise ValueError("Name must be at least 2 characters long")
         return v.strip()
 
-class ProductUpdate(BaseSchema):
+class ProductUpdate(RichTextMixin, BaseSchema):
     """Schema for updating a product"""
     name: Optional[str] = Field(None, min_length=2, max_length=255)
     description: Optional[str] = Field(None, max_length=5000)

@@ -3,6 +3,10 @@ import { NextResponse } from "next/server";
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://961shop.com";
 const API_URL = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000";
 
+// Google compares feed price and availability with the product page, which
+// refreshes every minute, so the feed must not lag far behind it.
+const FEED_MAX_AGE_SECONDS = 900;
+
 interface Product {
   id: number;
   name: string;
@@ -61,18 +65,30 @@ function getGoogleCategory(categoryName: string): string {
   return "Electronics";
 }
 
-export async function GET() {
-  let products: Product[] = [];
+function feedUnavailable(reason: string): NextResponse {
+  console.error(JSON.stringify({ event: "merchant_feed_unavailable", reason }));
+  return new NextResponse("Feed temporarily unavailable", {
+    status: 503,
+    headers: { "Retry-After": "300", "Cache-Control": "no-store" },
+  });
+}
 
+export async function GET() {
+  // An empty 200 feed would make Merchant Center delete every product, so a
+  // failed catalog fetch is reported as an error and Google keeps the last
+  // good copy.
+  let products: Product[];
   try {
     const res = await fetch(`${API_URL}/products/?per_page=1000`, {
-      next: { revalidate: 86400 },
+      next: { revalidate: FEED_MAX_AGE_SECONDS },
+      signal: AbortSignal.timeout(10000),
     });
-    if (res.ok) {
-      products = await res.json();
-    }
+    if (!res.ok) return feedUnavailable(`catalog_status_${res.status}`);
+    const body: unknown = await res.json();
+    if (!Array.isArray(body)) return feedUnavailable("catalog_bad_payload");
+    products = body as Product[];
   } catch {
-    products = [];
+    return feedUnavailable("catalog_fetch_failed");
   }
 
   const items = products
@@ -91,9 +107,14 @@ export async function GET() {
       const condition = normalizeCondition(product.condition);
       // Never fall back to the store name: a missing brand is left out rather
       // than claiming 961shop makes the product.
-      const brandTag = product.brand?.trim()
-        ? `<g:brand>${escapeXml(product.brand.trim())}</g:brand>`
-        : "";
+      const brand = product.brand?.trim();
+      const sku = product.sku?.trim();
+      const brandTag = brand ? `<g:brand>${escapeXml(brand)}</g:brand>` : "";
+      const mpnTag = sku ? `<g:mpn>${escapeXml(sku)}</g:mpn>` : "";
+      // We hold no GTINs; brand + MPN is the identifier pair. Without both,
+      // tell Google the item has no unique product identifier.
+      const identifierTag =
+        brand && sku ? "" : "<g:identifier_exists>no</g:identifier_exists>";
       // Keep IDs stable so Merchant Center keeps each item's history.
       const id = `product-${product.id}`;
       const googleCategory = getGoogleCategory(product.category_name);
@@ -108,6 +129,8 @@ export async function GET() {
     <g:availability>${availability}</g:availability>
     <g:price>${priceUSD} USD</g:price>
     ${brandTag}
+    ${mpnTag}
+    ${identifierTag}
     <g:condition>${condition}</g:condition>
     <g:google_product_category>${googleCategory}</g:google_product_category>
   </entry>`;
@@ -125,7 +148,7 @@ ${items}
   return new NextResponse(xml, {
     headers: {
       "Content-Type": "application/xml; charset=utf-8",
-      "Cache-Control": "public, max-age=86400",
+      "Cache-Control": `public, max-age=${FEED_MAX_AGE_SECONDS}`,
     },
   });
 }

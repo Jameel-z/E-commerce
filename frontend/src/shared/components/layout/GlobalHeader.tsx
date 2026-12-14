@@ -43,12 +43,12 @@ export function GlobalHeader({ className = "" }: GlobalHeaderProps) {
               <div className="bg-card p-2 rounded-lg">
                 <ShoppingBag className="h-5 w-5 text-primary" />
               </div>
-              <h1 className="text-2xl font-bold tracking-tight">
+              <span className="text-2xl font-bold tracking-tight">
                 <span style={{ color: "#4285F4" }}>9</span>
                 <span style={{ color: "#EA4335" }}>6</span>
                 <span style={{ color: "#FBBC05" }}>1</span>
                 <span className="text-foreground">shop</span>
-              </h1>
+              </span>
             </Link>
           </div>
 

@@ -1,8 +1,9 @@
 import urllib.request
 import urllib.error
+import urllib.parse
 import json
 
-from fastapi import APIRouter, Depends, Form, HTTPException, status
+from fastapi import APIRouter, Depends, Form, HTTPException, Request, status
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
 from typing import Annotated
@@ -22,15 +23,34 @@ from core.security import (
 from core.config import settings
 from core.email import send_verification_email
 from core.recaptcha import verify_recaptcha
+from core.rate_limit import client_ip, enforce_rate_limit, reset_rate_limit
+
+RATE_WINDOW_SECONDS = 15 * 60
+# Per address: generous enough for a shared connection, low enough to stop
+# password spraying. Per account: caps guesses against one email from any
+# number of addresses.
+LOGIN_LIMIT_PER_IP = 30
+LOGIN_LIMIT_PER_ACCOUNT = 10
+SIGNUP_LIMIT_PER_IP = 10
+GOOGLE_AUTH_LIMIT_PER_IP = 30
 
 router = APIRouter(prefix="/users", tags=["Users"])
 
 @router.post("/token", response_model=Token)
 async def login_for_access_token(
+    request: Request,
     form_data: Annotated[OAuth2PasswordRequestForm, Depends()],
     recaptcha_token: Annotated[str, Form()] = "",
     db: Session = Depends(get_db)
 ):
+    enforce_rate_limit(
+        "login_ip", client_ip(request),
+        limit=LOGIN_LIMIT_PER_IP, window_seconds=RATE_WINDOW_SECONDS,
+    )
+    enforce_rate_limit(
+        "login_account", form_data.username,
+        limit=LOGIN_LIMIT_PER_ACCOUNT, window_seconds=RATE_WINDOW_SECONDS,
+    )
     if not verify_recaptcha(recaptcha_token):
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
@@ -48,7 +68,8 @@ async def login_for_access_token(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Please verify your email before logging in. Check your inbox for a verification link.",
         )
-    
+
+    reset_rate_limit("login_account", form_data.username)
     access_token_expires = timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES)
     return {
         "access_token": create_access_token(
@@ -56,14 +77,19 @@ async def login_for_access_token(
             expires_delta=access_token_expires
         ),
         "token_type": "bearer",
-        "expires_in": access_token_expires.seconds
+        "expires_in": int(access_token_expires.total_seconds())
     }
 
 @router.post("/", status_code=status.HTTP_201_CREATED)
 def create_user(
+    request: Request,
     user: UserCreate,
     db: Session = Depends(get_db)
 ):
+    enforce_rate_limit(
+        "signup_ip", client_ip(request),
+        limit=SIGNUP_LIMIT_PER_IP, window_seconds=RATE_WINDOW_SECONDS,
+    )
     if not verify_recaptcha(user.recaptcha_token):
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
@@ -131,10 +157,15 @@ def read_user(
 
 @router.post("/google-auth", response_model=Token)
 def google_auth(
+    request: Request,
     body: GoogleAuthRequest,
     db: Session = Depends(get_db),
 ):
     """Verify a Google ID token and return a local JWT access token."""
+    enforce_rate_limit(
+        "google_auth_ip", client_ip(request),
+        limit=GOOGLE_AUTH_LIMIT_PER_IP, window_seconds=RATE_WINDOW_SECONDS,
+    )
     if not settings.GOOGLE_CLIENT_ID:
         raise HTTPException(
             status_code=status.HTTP_501_NOT_IMPLEMENTED,
@@ -143,7 +174,8 @@ def google_auth(
 
     # Verify the Google ID token by calling Google's tokeninfo endpoint
     try:
-        url = f"https://oauth2.googleapis.com/tokeninfo?id_token={body.credential}"
+        query = urllib.parse.urlencode({"id_token": body.credential})
+        url = f"https://oauth2.googleapis.com/tokeninfo?{query}"
         with urllib.request.urlopen(url, timeout=10) as resp:
             payload = json.loads(resp.read().decode())
     except urllib.error.HTTPError as e:
@@ -163,9 +195,15 @@ def google_auth(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Google token was not issued for this application.",
         )
+    if payload.get("iss") not in ("accounts.google.com", "https://accounts.google.com"):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid Google token.",
+        )
 
     email = payload.get("email")
-    if not email or not payload.get("email_verified"):
+    # tokeninfo returns email_verified as the string "true" or "false".
+    if not email or str(payload.get("email_verified")).lower() != "true":
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Google account email is not verified.",
@@ -187,7 +225,7 @@ def google_auth(
             expires_delta=access_token_expires,
         ),
         "token_type": "bearer",
-        "expires_in": access_token_expires.seconds,
+        "expires_in": int(access_token_expires.total_seconds()),
     }
 
 

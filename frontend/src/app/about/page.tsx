@@ -2,6 +2,7 @@ import { Metadata } from "next";
 import { UnifiedLayout } from "@/shared/components";
 import Link from "next/link";
 import { MapPin, Phone, Mail, MessageCircle } from "lucide-react";
+import { CONTACT, DEFAULT_OG_IMAGE } from "@/shared/constants/config";
 
 export const metadata: Metadata = {
   title: "About Us | 961shop",
@@ -13,6 +14,7 @@ export const metadata: Metadata = {
       "961shop is a Lebanon-based online retailer of laptops, computers, and tech accessories, with stock in Beirut and Nabatieh and nationwide cash-on-delivery.",
     url: "https://961shop.com/about",
     siteName: "961shop",
+    images: [DEFAULT_OG_IMAGE],
     type: "website",
   },
   alternates: {
@@ -24,9 +26,9 @@ export const metadata: Metadata = {
   },
 };
 
-const SALES_PHONE = "+961 76 840474";
-const SALES_PHONE_TEL = "+96176840474";
-const CONTACT_EMAIL = "support@961shop.com";
+const SALES_PHONE = CONTACT.phone.display;
+const SALES_PHONE_TEL = CONTACT.phone.tel;
+const CONTACT_EMAIL = CONTACT.email;
 
 export default function AboutPage() {
   return (
@@ -34,6 +36,7 @@ export default function AboutPage() {
       pageHeaderProps={{
         backButton: { label: "Back to Home", href: "/" },
         title: "About Us",
+        titleAs: "p",
       }}
     >
       <div className="w-full max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
@@ -84,11 +87,47 @@ export default function AboutPage() {
           <Section id="our-locations" title="Our Locations">
             <div className="flex items-start gap-3 p-4 bg-muted rounded-lg">
               <MapPin className="h-5 w-5 text-primary flex-shrink-0 mt-0.5" />
-              <p className="text-sm text-muted-foreground">
-                We keep stock in two locations, Beirut and Nabatieh, and deliver
-                orders from whichever is closer to you.
-              </p>
+              <div className="text-sm text-muted-foreground space-y-1">
+                <p>
+                  <strong className="text-foreground">Business address:</strong>{" "}
+                  {CONTACT.address.line1}, {CONTACT.address.line2}
+                </p>
+                <p>
+                  We keep stock in two locations, Beirut and Nabatieh, and
+                  deliver orders from whichever is closer to you.
+                </p>
+              </div>
             </div>
+          </Section>
+
+          <Section id="how-we-sell" title="How We Sell">
+            <ul className="list-disc pl-5 space-y-1.5">
+              <li>
+                961shop is owned and operated by{" "}
+                <strong className="text-foreground">{CONTACT.operator}</strong>,
+                based in Nmairiyeh, Nabatieh Governorate, Lebanon.
+              </li>
+              <li>
+                961shop is an online store. Orders are placed on this website
+                and delivered to your address anywhere in Lebanon.
+              </li>
+              <li>
+                Delivery is free and takes 1–4 business days. See our{" "}
+                <Link href="/shipping-policy" className="text-primary underline underline-offset-2">
+                  Shipping Policy
+                </Link>
+                .
+              </li>
+              <li>
+                Prices are in US Dollars and include VAT. You pay in cash when
+                your order is delivered.
+              </li>
+              <li>
+                We are a retailer, not a manufacturer. Where a product includes
+                a warranty, it is serviced by its distributor in Lebanon
+                through us.
+              </li>
+            </ul>
           </Section>
 
           <Section id="how-to-reach-us" title="How to Reach Us">
@@ -125,7 +164,11 @@ export default function AboutPage() {
 
           <Section id="our-policies" title="Our Policies">
             <p>
-              For details on how we handle orders, returns, and your data, see our{" "}
+              For details on how we handle orders, delivery, returns, and your data, see our{" "}
+              <Link href="/shipping-policy" className="text-primary underline underline-offset-2">
+                Shipping Policy
+              </Link>
+              ,{" "}
               <Link href="/return-policy" className="text-primary underline underline-offset-2">
                 Return Policy
               </Link>

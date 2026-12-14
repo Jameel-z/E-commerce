@@ -1,8 +1,22 @@
 import type { ProductDetail } from "@/shared/types/api.types";
+import {
+  CONTACT,
+  SITE_DESCRIPTION,
+  SITE_URL,
+  SOCIAL_LINKS,
+} from "@/shared/constants/config";
+import type { FaqItem } from "@/shared/constants/faq";
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://961shop.com";
 const SITE_NAME = "961shop.com";
 const CURRENCY = "USD";
+const ORGANIZATION_ID = `${SITE_URL}/#organization`;
+const WEBSITE_ID = `${SITE_URL}/#website`;
+
+// "<" is escaped so a value containing "</script>" cannot end the JSON-LD
+// block and inject markup.
+export function serializeJsonLd(data: unknown): string {
+  return JSON.stringify(data).replace(/</g, "\\u003c");
+}
 
 // Must match the return policy in Merchant Center: Lebanon, defective products
 // only (no change-of-mind returns, no exchanges), free collection.
@@ -17,9 +31,16 @@ const RETURN_POLICY = {
 export function getOrganizationSchema() {
   return {
     "@context": "https://schema.org",
-    "@type": "Organization",
+    "@type": "OnlineStore",
+    "@id": ORGANIZATION_ID,
     name: SITE_NAME,
+    alternateName: "961shop",
     url: SITE_URL,
+    description: SITE_DESCRIPTION,
+    email: CONTACT.email,
+    telephone: CONTACT.phone.tel,
+    areaServed: { "@type": "Country", name: "Lebanon" },
+    sameAs: [SOCIAL_LINKS.instagram, SOCIAL_LINKS.facebook],
     logo: {
       "@type": "ImageObject",
       url: `${SITE_URL}/icon.jpg`,
@@ -27,7 +48,7 @@ export function getOrganizationSchema() {
     // Must match the business address in Merchant Center exactly.
     address: {
       "@type": "PostalAddress",
-      streetAddress: "Main Road",
+      streetAddress: "Zbib Building, Ground Floor, Main Road",
       addressLocality: "Nmairiyeh",
       addressRegion: "Nabatieh Governorate",
       postalCode: "0000",
@@ -35,10 +56,12 @@ export function getOrganizationSchema() {
     },
     contactPoint: {
       "@type": "ContactPoint",
-      telephone: "+96176840474",
+      telephone: CONTACT.phone.tel,
       contactType: "customer service",
-      email: "support@961shop.com",
+      email: CONTACT.email,
+      areaServed: "LB",
     },
+    founder: { "@type": "Person", name: CONTACT.operator },
     hasMerchantReturnPolicy: RETURN_POLICY,
   };
 }
@@ -47,8 +70,12 @@ export function getWebSiteSchema() {
   return {
     "@context": "https://schema.org",
     "@type": "WebSite",
+    "@id": WEBSITE_ID,
     name: SITE_NAME,
+    alternateName: "961shop",
     url: SITE_URL,
+    inLanguage: "en",
+    publisher: { "@id": ORGANIZATION_ID },
     potentialAction: {
       "@type": "SearchAction",
       target: {
@@ -85,11 +112,13 @@ export function getProductSchema(product: ProductDetail) {
       ? "https://schema.org/InStock"
       : "https://schema.org/OutOfStock";
 
-  const conditionMap: Record<string, string> = {
-    new: "https://schema.org/NewCondition",
-    used: "https://schema.org/UsedCondition",
-    refurbished: "https://schema.org/RefurbishedCondition",
-  };
+  // Same rule as the Merchant Center feed: an unset condition means new.
+  const condition = (product.condition || "").toLowerCase();
+  const itemCondition = condition.includes("refurb")
+    ? "https://schema.org/RefurbishedCondition"
+    : condition.includes("used")
+      ? "https://schema.org/UsedCondition"
+      : "https://schema.org/NewCondition";
 
   const schema: Record<string, unknown> = {
     "@context": "https://schema.org",
@@ -102,8 +131,10 @@ export function getProductSchema(product: ProductDetail) {
       priceCurrency: CURRENCY,
       price: price.toFixed(2),
       availability,
+      itemCondition,
       seller: {
-        "@type": "Organization",
+        "@type": "OnlineStore",
+        "@id": ORGANIZATION_ID,
         name: SITE_NAME,
       },
       shippingDetails: {
@@ -149,11 +180,6 @@ export function getProductSchema(product: ProductDetail) {
     schema.sku = product.sku;
     schema.mpn = product.sku;
   }
-  if (product.condition) {
-    schema.itemCondition =
-      conditionMap[product.condition.toLowerCase()] ??
-      "https://schema.org/NewCondition";
-  }
   if (product.category?.name) {
     schema.category = product.category.name;
   }
@@ -170,6 +196,38 @@ export function getBreadcrumbSchema(items: { name: string; url: string }[]) {
       position: index + 1,
       name: item.name,
       item: item.url,
+    })),
+  };
+}
+
+export function getFaqSchema(items: FaqItem[]) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: items.map((item) => ({
+      "@type": "Question",
+      name: item.question,
+      acceptedAnswer: { "@type": "Answer", text: item.answer },
+    })),
+  };
+}
+
+export function getItemListSchema(
+  name: string,
+  url: string,
+  products: { id: number; name: string }[]
+) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name,
+    url,
+    numberOfItems: products.length,
+    itemListElement: products.map((product, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name: product.name,
+      url: `${SITE_URL}/products/${product.id}`,
     })),
   };
 }

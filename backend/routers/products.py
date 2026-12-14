@@ -12,6 +12,7 @@ from decimal import Decimal
 from sqlalchemy.orm import Session
 from database import get_db
 from core.cache import cache_get, cache_set, cache_delete, cache_delete_pattern
+from core.sanitize import html_to_text
 
 def _invalidate_product_cache():
     cache_delete("products:featured")
@@ -182,7 +183,7 @@ def get_meta_product_feed(
                 writer.writerow({
                     "id": str(product.id),
                     "title": product.name,
-                    "description": product.description or "",
+                    "description": html_to_text(product.description) or product.name,
                     "price": f"{price:.2f}",
                     "image_url": image_url,
                     "url": f"https://961shop.com/products/{product.id}",
@@ -205,7 +206,7 @@ def get_meta_product_feed(
         )
     except Exception as e:
         logger.error(f"Error in Meta product feed: {str(e)}")
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=500, detail="Failed to build product feed")
 
 # --------------------------
 # ADMIN-ONLY ENDPOINTS
@@ -267,9 +268,14 @@ async def create_product(
                     detail="Invalid category_id format"
                 )
             
-        # Apply custom validation
-        processed_primary_image = validate_file_input(primary_image)
-        processed_secondary_images = validate_file_input(secondary_images)
+        # Reject bad uploads before the product row is created.
+        processed_primary_image = await ImageService.validate_image(
+            validate_file_input(primary_image)
+        )
+        processed_secondary_images = [
+            await ImageService.validate_image(image)
+            for image in (validate_file_input(secondary_images) or [])
+        ]
 
         # Create product data
         product_data = ProductCreate(
@@ -298,7 +304,9 @@ async def create_product(
         )
         _invalidate_product_cache()
         return product
-        
+
+    except HTTPException:
+        raise
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
     except Exception as e:
@@ -393,6 +401,8 @@ async def update_product(
         _invalidate_product_cache()
         return result
 
+    except HTTPException:
+        raise
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
     except Exception as e:
@@ -430,7 +440,7 @@ async def delete_product(
         logger.error(f"Error deleting product folder for product {product_id}: {str(e)}")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Failed to delete product folder: {str(e)}"
+            detail="Product deleted, but its image folder could not be removed"
         )
 
     return None

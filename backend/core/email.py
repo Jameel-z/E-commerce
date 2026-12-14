@@ -1,4 +1,5 @@
 import logging
+from html import escape
 from typing import Any
 import resend
 
@@ -50,7 +51,7 @@ def send_order_confirmation_email(order: Any, customer_email: str) -> bool:
 
     items_rows = "".join(
         f"""<tr>
-              <td style="padding:8px 12px;border-bottom:1px solid #eee">{item.product.name if item.product else f'Product #{item.product_id}'}</td>
+              <td style="padding:8px 12px;border-bottom:1px solid #eee">{escape(item.product.name) if item.product else f'Product #{item.product_id}'}</td>
               <td style="padding:8px 12px;border-bottom:1px solid #eee;text-align:center">{item.quantity}</td>
               <td style="padding:8px 12px;border-bottom:1px solid #eee;text-align:right">${float(item.price_at_order):.2f}</td>
               <td style="padding:8px 12px;border-bottom:1px solid #eee;text-align:right">${float(item.price_at_order) * item.quantity:.2f}</td>
@@ -64,14 +65,14 @@ def send_order_confirmation_email(order: Any, customer_email: str) -> bool:
     <div style="font-family:sans-serif;max-width:600px;margin:auto;color:#222">
       <div style="background:#1a4a8a;padding:20px 24px;border-radius:8px 8px 0 0">
         <h2 style="margin:0;color:#fff;font-size:20px">✅ Order Confirmed!</h2>
-        <p style="margin:4px 0 0;color:#c8d8f0;font-size:13px">Order {order.order_code} · 961shop.com</p>
+        <p style="margin:4px 0 0;color:#c8d8f0;font-size:13px">Order {escape(str(order.order_code))} · 961shop.com</p>
       </div>
 
       <div style="background:#f9fafb;padding:20px 24px;border:1px solid #e5e7eb;border-top:none">
 
         <p style="margin:0 0 16px;font-size:14px">
-          Hi <strong>{order.customer_name or 'there'}</strong>, your order has been placed successfully.
-          We will contact you on WhatsApp at <strong>{order.customer_phone or '—'}</strong> to confirm delivery.
+          Hi <strong>{escape(order.customer_name or 'there')}</strong>, your order has been placed successfully.
+          We will contact you on WhatsApp at <strong>{escape(order.customer_phone or '—')}</strong> to confirm delivery.
         </p>
 
         <!-- Delivery Info -->
@@ -80,15 +81,15 @@ def send_order_confirmation_email(order: Any, customer_email: str) -> bool:
           <table style="width:100%;border-collapse:collapse;font-size:13px">
             <tr>
               <td style="padding:4px 0;color:#555;width:120px">Address</td>
-              <td style="padding:4px 0">{order.shipping_address or '—'}</td>
+              <td style="padding:4px 0">{escape(order.shipping_address or '—')}</td>
             </tr>
             <tr>
               <td style="padding:4px 0;color:#555">Governorate</td>
-              <td style="padding:4px 0">{order.shipping_city or '—'}</td>
+              <td style="padding:4px 0">{escape(order.shipping_city or '—')}</td>
             </tr>
             <tr>
               <td style="padding:4px 0;color:#555">Payment</td>
-              <td style="padding:4px 0">{(order.payment_method or 'cash').title()}</td>
+              <td style="padding:4px 0">{escape((order.payment_method or 'cash').title())}</td>
             </tr>
           </table>
         </div>
@@ -112,7 +113,7 @@ def send_order_confirmation_email(order: Any, customer_email: str) -> bool:
           </tfoot>
         </table>
 
-        {"<p style='margin:16px 0 0;font-size:13px;color:#555'><strong>Notes:</strong> " + order.notes + "</p>" if order.notes else ""}
+        {"<p style='margin:16px 0 0;font-size:13px;color:#555'><strong>Notes:</strong> " + escape(order.notes) + "</p>" if order.notes else ""}
       </div>
 
       <div style="padding:14px 24px;background:#f3f4f6;border:1px solid #e5e7eb;border-top:none;border-radius:0 0 8px 8px;font-size:12px;color:#888;text-align:center">
@@ -143,7 +144,7 @@ def send_order_notification_email(order: Any) -> bool:
 
     items_rows = "".join(
         f"""<tr>
-              <td style="padding:8px 12px;border-bottom:1px solid #eee">{item.product.name if item.product else f'Product #{item.product_id}'}</td>
+              <td style="padding:8px 12px;border-bottom:1px solid #eee">{escape(item.product.name) if item.product else f'Product #{item.product_id}'}</td>
               <td style="padding:8px 12px;border-bottom:1px solid #eee;text-align:center">{item.quantity}</td>
               <td style="padding:8px 12px;border-bottom:1px solid #eee;text-align:right">${float(item.price_at_order):.2f}</td>
               <td style="padding:8px 12px;border-bottom:1px solid #eee;text-align:right">${float(item.price_at_order) * item.quantity:.2f}</td>
@@ -156,7 +157,7 @@ def send_order_notification_email(order: Any) -> bool:
     html = f"""
     <div style="font-family:sans-serif;max-width:600px;margin:auto;color:#222">
       <div style="background:#1a4a8a;padding:20px 24px;border-radius:8px 8px 0 0">
-        <h2 style="margin:0;color:#fff;font-size:20px">🛒 New Order {order.order_code}</h2>
+        <h2 style="margin:0;color:#fff;font-size:20px">🛒 New Order {escape(str(order.order_code))}</h2>
         <p style="margin:4px 0 0;color:#c8d8f0;font-size:13px">961shop.com</p>
       </div>
 
@@ -166,25 +167,25 @@ def send_order_notification_email(order: Any) -> bool:
         <table style="width:100%;border-collapse:collapse;margin-bottom:20px">
           <tr>
             <td style="padding:6px 0;font-size:13px;color:#555;width:140px">Customer</td>
-            <td style="padding:6px 0;font-size:13px;font-weight:600">{order.customer_name or '—'}</td>
+            <td style="padding:6px 0;font-size:13px;font-weight:600">{escape(order.customer_name or '—')}</td>
           </tr>
           <tr>
             <td style="padding:6px 0;font-size:13px;color:#555">Phone</td>
-            <td style="padding:6px 0;font-size:13px;font-weight:600">{order.customer_phone or '—'}</td>
+            <td style="padding:6px 0;font-size:13px;font-weight:600">{escape(order.customer_phone or '—')}</td>
           </tr>
           <tr>
             <td style="padding:6px 0;font-size:13px;color:#555">Address</td>
-            <td style="padding:6px 0;font-size:13px">{order.shipping_address or '—'}</td>
+            <td style="padding:6px 0;font-size:13px">{escape(order.shipping_address or '—')}</td>
           </tr>
           <tr>
             <td style="padding:6px 0;font-size:13px;color:#555">Governorate</td>
-            <td style="padding:6px 0;font-size:13px">{order.shipping_city or '—'}</td>
+            <td style="padding:6px 0;font-size:13px">{escape(order.shipping_city or '—')}</td>
           </tr>
           <tr>
             <td style="padding:6px 0;font-size:13px;color:#555">Payment</td>
-            <td style="padding:6px 0;font-size:13px">{(order.payment_method or 'cash').title()}</td>
+            <td style="padding:6px 0;font-size:13px">{escape((order.payment_method or 'cash').title())}</td>
           </tr>
-          {"<tr><td style='padding:6px 0;font-size:13px;color:#555'>Notes</td><td style='padding:6px 0;font-size:13px'>" + order.notes + "</td></tr>" if order.notes else ""}
+          {"<tr><td style='padding:6px 0;font-size:13px;color:#555'>Notes</td><td style='padding:6px 0;font-size:13px'>" + escape(order.notes) + "</td></tr>" if order.notes else ""}
         </table>
 
         <!-- Items Table -->

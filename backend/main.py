@@ -1,11 +1,12 @@
 import logging
+import mimetypes
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from routers import users, products, categories, carts, orders, banners
 from database import create_database, create_tables, SessionLocal
 from fastapi.staticfiles import StaticFiles
 from core.config import settings
-from core.middleware import cleanup_temp_files, category_image_fallback
+from core.middleware import cleanup_temp_files, category_image_fallback, security_headers
 from core.seed import seed_admin
 
 logger = logging.getLogger(__name__)
@@ -150,18 +151,31 @@ with engine.connect() as conn:
             "sudo apt install postgresql-18-pgvector"
         )
 
-app = FastAPI(title="E-commerce Backend API")
+app = FastAPI(
+    title="E-commerce Backend API",
+    docs_url="/docs" if settings.ENABLE_API_DOCS else None,
+    redoc_url="/redoc" if settings.ENABLE_API_DOCS else None,
+    openapi_url="/openapi.json" if settings.ENABLE_API_DOCS else None,
+)
 
-# CORS middleware
+# The slim Python image has no system MIME database, so without these WebP
+# and AVIF uploads are served as text/plain and image crawlers reject them.
+mimetypes.add_type("image/webp", ".webp")
+mimetypes.add_type("image/avif", ".avif")
+
+# Credentialed requests are only ever allowed from explicitly listed origins.
+cors_origins = [origin for origin in settings.CORS_ORIGINS if origin and origin != "*"]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=settings.CORS_ORIGINS,
+    allow_origins=cors_origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 app.middleware("http")(cleanup_temp_files)
 app.middleware("http")(category_image_fallback)
+app.middleware("http")(security_headers)
 
 # Configure static files
 app.mount(

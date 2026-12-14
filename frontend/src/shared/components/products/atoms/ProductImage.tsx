@@ -33,7 +33,7 @@ export function ProductImage({
   width,
   height,
 }: ProductImageProps) {
-  const imageSrc = src || "/placeholder-product.png";
+  const imageSrc = src || "/placeholder-product.svg";
   const hasDiscount = discount && discount > 0;
 
   return (
@@ -45,7 +45,7 @@ export function ProductImage({
           fill
           className="object-cover"
           priority={priority}
-          sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+          sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, (max-width: 1280px) 25vw, 20vw"
         />
       ) : (
         <Image

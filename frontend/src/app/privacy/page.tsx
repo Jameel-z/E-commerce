@@ -1,6 +1,7 @@
 import { Metadata } from "next";
 import { UnifiedLayout } from "@/shared/components";
 import Link from "next/link";
+import { CONTACT, DEFAULT_OG_IMAGE } from "@/shared/constants/config";
 
 export const metadata: Metadata = {
   title: "Privacy Policy | 961shop",
@@ -12,6 +13,7 @@ export const metadata: Metadata = {
       "Learn how 961shop collects, uses, and protects your personal information when you use our website and services.",
     url: "https://961shop.com/privacy",
     siteName: "961shop",
+    images: [DEFAULT_OG_IMAGE],
     type: "website",
   },
   alternates: {
@@ -23,7 +25,7 @@ export const metadata: Metadata = {
   },
 };
 
-const LAST_UPDATED = "May 30, 2026";
+const LAST_UPDATED = "December 14, 2026";
 const SITE_NAME = "961shop";
 const SITE_URL = "https://961shop.com";
 const CONTACT_EMAIL = "support@961shop.com";
@@ -35,6 +37,7 @@ export default function PrivacyPage() {
       pageHeaderProps={{
         backButton: { label: "Back to Home", href: "/" },
         title: "Privacy Policy",
+        titleAs: "p",
       }}
     >
       <div className="w-full max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
@@ -105,12 +108,15 @@ export default function PrivacyPage() {
             <ul>
               <li>
                 <strong>Account Information:</strong> Name, email address,
-                password (hashed), and phone number when you register.
+                and password (stored only as a hash) when you register. If you
+                sign in with Google, we receive your name and email address
+                from Google instead of a password.
               </li>
               <li>
-                <strong>Order Information:</strong> Billing and shipping
-                address, payment details (processed securely — we do not store
-                full card numbers), and order history.
+                <strong>Order Information:</strong> Your name, phone number,
+                delivery address, order notes, and order history. Orders are
+                paid in cash on delivery, so we never collect or store card or
+                bank details.
               </li>
               <li>
                 <strong>Communications:</strong> Messages, inquiries, or
@@ -144,13 +150,8 @@ export default function PrivacyPage() {
             </h3>
             <ul>
               <li>
-                Payment processors may share transaction status and fraud
-                signals with us.
-              </li>
-              <li>
-                If you use social login features, we may receive basic profile
-                information (name, email) from the third-party provider, subject
-                to their privacy policies.
+                If you sign in with Google, we receive your name and email
+                address from Google, subject to Google&apos;s privacy policy.
               </li>
             </ul>
           </Section>
@@ -197,19 +198,14 @@ export default function PrivacyPage() {
             <ul>
               <li>
                 <strong>Service Providers:</strong> Trusted third-party vendors
-                who assist with order fulfillment, payment processing, email
-                delivery, and analytics — bound by confidentiality agreements.
+                who assist with order delivery, website hosting, email
+                delivery, and analytics, and who may use your data only to
+                provide those services to us.
               </li>
               <li>
                 <strong>Delivery Partners:</strong> Your name, address, and
                 phone number are shared with our logistics partners solely to
                 complete your delivery.
-              </li>
-              <li>
-                <strong>Payment Processors:</strong> Payment information is
-                transmitted directly to our payment processors using
-                industry-standard encryption. We do not store full payment card
-                details on our servers.
               </li>
               <li>
                 <strong>Legal Requirements:</strong> We may disclose information
@@ -241,9 +237,13 @@ export default function PrivacyPage() {
                 persistence, and checkout. These cannot be disabled.
               </li>
               <li>
-                <strong>Performance / Analytics Cookies:</strong> Help us
-                understand how visitors interact with our site (e.g., page
-                views, bounce rate). Data is aggregated and anonymized.
+                <strong>Analytics Cookies:</strong> Help us understand how
+                visitors use our site (for example, which pages are viewed).
+              </li>
+              <li>
+                <strong>Advertising Cookies:</strong> Let us measure how well
+                our ads perform and show our ads to people who have visited
+                our site.
               </li>
               <li>
                 <strong>Preference Cookies:</strong> Remember your settings such
@@ -251,10 +251,28 @@ export default function PrivacyPage() {
               </li>
             </ul>
             <p>
-              We also use the following Google services which may collect data
-              independently under Google's privacy policy:
+              We use the following third-party services. Each may set cookies
+              or collect data such as your IP address, device details, and the
+              pages you view, under its own privacy policy:
             </p>
             <ul>
+              <li>
+                <strong>Google Analytics and Google Ads:</strong> Used to
+                measure visits to our site and the performance of our ads on
+                Google.
+              </li>
+              <li>
+                <strong>Meta Pixel:</strong> Used to measure the performance
+                of our ads on Facebook and Instagram.
+              </li>
+              <li>
+                <strong>Google reCAPTCHA:</strong> Used to protect our sign-in
+                and registration forms from automated abuse.
+              </li>
+              <li>
+                <strong>Google Sign-In:</strong> Used only if you choose to
+                sign in with your Google account.
+              </li>
               <li>
                 <strong>Google Search Console:</strong> Used to monitor website
                 performance in Google Search. Google may collect anonymized
@@ -268,9 +286,10 @@ export default function PrivacyPage() {
               </li>
             </ul>
             <p>
-              You can manage or disable non-essential cookies through your
-              browser settings. Note that disabling certain cookies may affect
-              website functionality.
+              You can block or delete non-essential cookies in your browser
+              settings, and you can turn off personalized ads in your Google
+              and Meta ad settings. Blocking essential cookies may stop
+              sign-in, the cart, and checkout from working.
             </p>
           </Section>
 
@@ -441,6 +460,10 @@ export default function PrivacyPage() {
               </p>
               <p>
                 <strong>Phone:</strong> {CONTACT_PHONE}
+              </p>
+              <p>
+                <strong>Address:</strong> {CONTACT.address.line1},{" "}
+                {CONTACT.address.line2}
               </p>
               <p>
                 <strong>Website:</strong>{" "}

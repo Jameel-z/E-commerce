@@ -38,6 +38,10 @@ class Settings(BaseSettings):
     RESEND_FROM_EMAIL: str = "noreply@yourdomain.com"
     FRONTEND_URL: str = "http://localhost:3000"
 
+    # Interactive API docs (/docs, /redoc, /openapi.json). Off unless enabled,
+    # so the production API does not publish its full route and schema map.
+    ENABLE_API_DOCS: bool = False
+
     # Static files settings
     STATIC_DIR: str = str(Path(__file__).parent.parent / "static")
     DOMAIN: str = "localhost:8000"

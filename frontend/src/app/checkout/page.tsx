@@ -290,7 +290,8 @@ export default function CheckoutPage() {
                       <span className="font-medium">Cash on Delivery</span>
                     </div>
                     <p className="text-xs text-muted-foreground mt-1">
-                      Pay when you receive your order
+                      Pay in cash, in US Dollars, when you receive your order.
+                      No online or card payment is taken.
                     </p>
                   </div>
 
@@ -367,15 +368,24 @@ export default function CheckoutPage() {
                     </div>
                   ))}
                 </div>
-                <div className="border-t pt-4">
+                <div className="border-t pt-4 space-y-2">
+                  <div className="flex justify-between text-sm">
+                    <span>Delivery</span>
+                    <span>Free</span>
+                  </div>
                   <div className="flex justify-between font-bold text-lg">
                     <span>Total</span>
                     <span>${cart.total_price.toFixed(2)}</span>
                   </div>
+                  <p className="text-xs text-muted-foreground">
+                    Prices are in US Dollars and include VAT. This is the full
+                    amount you pay in cash on delivery.
+                  </p>
                 </div>
                 <div className="text-xs text-muted-foreground">
                   <p>✓ Stock will be reserved for your order</p>
-                  <p>✓ You'll receive order confirmation via WhatsApp</p>
+                  <p>✓ You&apos;ll receive an order confirmation by email</p>
+                  <p>✓ Delivered within 1–4 business days</p>
                 </div>
               </CardContent>
             </Card>

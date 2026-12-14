@@ -8,6 +8,7 @@ import { Swiper, SwiperSlide } from "swiper/react";
 import "swiper/css";
 import { apiClient, type Product, type Category } from "@/lib/api";
 import { getProductImageUrl } from "@/shared/utils/image";
+import { formatPrice } from "@/shared/utils/product.utils";
 import { useCart } from "@/shared/hooks/use-cart";
 
 function CategoryProductCard({ product }: { product: Product }) {
@@ -54,11 +55,11 @@ function CategoryProductCard({ product }: { product: Product }) {
             <div className="min-w-0">
               {product.is_on_sale && product.sale_price ? (
                 <div className="flex items-baseline gap-1">
-                  <span className="text-sm font-bold text-secondary">${product.sale_price}</span>
-                  <span className="text-[10px] text-muted-foreground line-through">${product.regular_price}</span>
+                  <span className="text-sm font-bold text-secondary">{formatPrice(product.sale_price)}</span>
+                  <span className="text-[10px] text-muted-foreground line-through">{formatPrice(product.regular_price)}</span>
                 </div>
               ) : (
-                <span className="text-sm font-bold text-foreground">${product.price}</span>
+                <span className="text-sm font-bold text-foreground">{formatPrice(product.price)}</span>
               )}
             </div>
             <button

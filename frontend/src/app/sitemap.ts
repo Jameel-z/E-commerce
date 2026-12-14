@@ -1,90 +1,53 @@
 import type { MetadataRoute } from "next";
+import { SITE_URL } from "@/shared/constants/config";
+import { categoryListingPath } from "@/shared/utils/product-listing";
+import {
+  fetchAllProducts,
+  fetchCategoryTree,
+  summarizeCategories,
+} from "@/shared/utils/catalog";
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://961shop.com";
-const API_URL = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000";
+// Rendered on request from catalog data cached for an hour. A failed catalog
+// fetch is an error response, never a sitemap with the products missing:
+// search engines keep their last good copy and retry.
+export const dynamic = "force-dynamic";
+const CATALOG_MAX_AGE_SECONDS = 3600;
 
-// Revalidate sitemap every 24 hours so new products are picked up automatically
-export const revalidate = 86400;
-
-interface Product {
-  id: number;
-  updated_at?: string | null;
-  created_at: string;
-}
-
-async function getAllProducts(): Promise<Product[]> {
-  try {
-    const res = await fetch(`${API_URL}/products/?per_page=1000`, {
-      cache: "no-store",
-      signal: AbortSignal.timeout(8000),
-    });
-    if (!res.ok) return [];
-    return res.json();
-  } catch {
-    return [];
-  }
-}
+const STATIC_PAGES: { path: string; priority: number }[] = [
+  { path: "", priority: 1.0 },
+  { path: "/products", priority: 0.9 },
+  { path: "/about", priority: 0.6 },
+  { path: "/contact", priority: 0.6 },
+  { path: "/shipping-policy", priority: 0.5 },
+  { path: "/return-policy", priority: 0.5 },
+  { path: "/terms", priority: 0.4 },
+  { path: "/privacy", priority: 0.4 },
+];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const products = await getAllProducts().catch(() => []);
+  const [products, categoryTree] = await Promise.all([
+    fetchAllProducts(CATALOG_MAX_AGE_SECONDS),
+    fetchCategoryTree(CATALOG_MAX_AGE_SECONDS),
+  ]);
 
-  const staticPages: MetadataRoute.Sitemap = [
-    {
-      url: SITE_URL,
-      lastModified: new Date(),
-      changeFrequency: "daily",
-      priority: 1.0,
-    },
-    {
-      url: `${SITE_URL}/products`,
-      lastModified: new Date(),
-      changeFrequency: "daily",
-      priority: 0.9,
-    },
-    {
-      url: `${SITE_URL}/about`,
-      lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 0.6,
-    },
-    {
-      url: `${SITE_URL}/contact`,
-      lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 0.6,
-    },
-    {
-      url: `${SITE_URL}/shipping-policy`,
-      lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 0.5,
-    },
-    {
-      url: `${SITE_URL}/return-policy`,
-      lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 0.5,
-    },
-    {
-      url: `${SITE_URL}/terms`,
-      lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 0.5,
-    },
-    {
-      url: `${SITE_URL}/privacy`,
-      lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 0.5,
-    },
-  ];
+  const staticPages: MetadataRoute.Sitemap = STATIC_PAGES.map(({ path, priority }) => ({
+    url: `${SITE_URL}${path}`,
+    priority,
+  }));
+
+  const categoryPages: MetadataRoute.Sitemap = summarizeCategories(categoryTree, products).map(
+    (category) => ({
+      url: `${SITE_URL}${categoryListingPath(category.name)}`,
+      lastModified: category.lastModified ? new Date(category.lastModified) : undefined,
+      priority: 0.7,
+    })
+  );
 
   const productPages: MetadataRoute.Sitemap = products.map((product) => ({
     url: `${SITE_URL}/products/${product.id}`,
     lastModified: new Date(product.updated_at ?? product.created_at),
-    changeFrequency: "weekly",
     priority: 0.8,
   }));
 
-  return [...staticPages, ...productPages];
+  return [...staticPages, ...categoryPages, ...productPages];
 }

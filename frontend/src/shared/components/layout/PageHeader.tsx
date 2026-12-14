@@ -7,6 +7,8 @@ import { ReactNode } from "react";
 
 export interface PageHeaderProps {
   title?: string;
+  /** Use "p" on pages whose content already has its own h1. */
+  titleAs?: "h1" | "p";
   backButton?: {
     label: string;
     href: string;
@@ -19,6 +21,7 @@ export interface PageHeaderProps {
 
 export function PageHeader({
   title,
+  titleAs: TitleTag = "h1",
   backButton,
   actions,
   className = "",
@@ -44,7 +47,7 @@ export function PageHeader({
               </Button>
             )}
             {title && (
-              <h1 className="text-base font-semibold text-foreground">{title}</h1>
+              <TitleTag className="text-base font-semibold text-foreground">{title}</TitleTag>
             )}
           </div>
           {actions && <div className="flex items-center gap-2">{actions}</div>}

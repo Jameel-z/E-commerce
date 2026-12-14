@@ -67,6 +67,7 @@ export function ProductDetailClient({ product }: { product: ProductDetail }) {
           href: "/products",
         },
         title: product.name,
+        titleAs: "p",
       }}
     >
       <ProductDetailContent

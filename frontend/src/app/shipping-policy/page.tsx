@@ -1,7 +1,7 @@
 import { Metadata } from "next";
 import { UnifiedLayout } from "@/shared/components";
 import Link from "next/link";
-import { CONTACT } from "@/shared/constants/config";
+import { CONTACT, DEFAULT_OG_IMAGE } from "@/shared/constants/config";
 
 const DESCRIPTION =
   "961shop delivers free of charge to all regions of Lebanon. Orders are processed within 0–1 business days and delivered within 1–3 business days.";
@@ -14,6 +14,7 @@ export const metadata: Metadata = {
     description: DESCRIPTION,
     url: "https://961shop.com/shipping-policy",
     siteName: "961shop",
+    images: [DEFAULT_OG_IMAGE],
     type: "website",
   },
   alternates: {
@@ -34,6 +35,7 @@ export default function ShippingPolicyPage() {
       pageHeaderProps={{
         backButton: { label: "Back to Home", href: "/" },
         title: "Shipping Policy",
+        titleAs: "p",
       }}
     >
       <div className="w-full max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10">

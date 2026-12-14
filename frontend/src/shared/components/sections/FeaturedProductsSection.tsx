@@ -6,6 +6,7 @@ import Link from "next/link";
 import { ArrowRight, ShoppingCart, Package, Check } from "lucide-react";
 import { type Product } from "@/shared/types";
 import { getProductImageUrl } from "@/shared/utils/image";
+import { formatPrice } from "@/shared/utils/product.utils";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Autoplay, Pagination } from "swiper/modules";
 import "swiper/css";
@@ -66,11 +67,11 @@ function FeaturedCard({ product }: { product: Product }) {
             <div className="min-w-0">
               {product.is_on_sale && product.sale_price ? (
                 <div className="flex items-baseline gap-1">
-                  <span className="text-sm font-bold text-secondary">${product.sale_price}</span>
-                  <span className="text-[10px] text-muted-foreground line-through">${product.regular_price}</span>
+                  <span className="text-sm font-bold text-secondary">{formatPrice(product.sale_price)}</span>
+                  <span className="text-[10px] text-muted-foreground line-through">{formatPrice(product.regular_price)}</span>
                 </div>
               ) : (
-                <span className="text-sm font-bold text-foreground">${product.price}</span>
+                <span className="text-sm font-bold text-foreground">{formatPrice(product.price)}</span>
               )}
             </div>
 
@@ -118,7 +119,7 @@ export function FeaturedProductsSection({ products, loading, error }: FeaturedPr
         {/* Header */}
         <div className="text-center mb-5">
           <h2 className="text-xl font-bold text-foreground">Featured Products</h2>
-          <p className="text-xs text-muted-foreground mt-0.5">Explore our best-selling items</p>
+          <p className="text-xs text-muted-foreground mt-0.5">A selection of products from our catalog</p>
         </div>
 
         {/* Loading */}

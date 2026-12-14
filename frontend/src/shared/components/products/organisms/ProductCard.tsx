@@ -173,7 +173,9 @@ export function ProductCard({
             )}
             title={product.name}
           >
-            {product.name}
+            <Link href={`/products/${product.id}`} className="hover:underline">
+              {product.name}
+            </Link>
           </h3>
 
           {/* Product Description */}

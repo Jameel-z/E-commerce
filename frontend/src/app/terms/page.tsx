@@ -1,6 +1,7 @@
 import { Metadata } from "next";
 import { UnifiedLayout } from "@/shared/components";
 import Link from "next/link";
+import { CONTACT, DEFAULT_OG_IMAGE } from "@/shared/constants/config";
 
 export const metadata: Metadata = {
   title: "Terms and Conditions | 961shop",
@@ -12,6 +13,7 @@ export const metadata: Metadata = {
       "Read 961shop's Terms and Conditions governing the use of our website, products, orders, payments, shipping, and returns.",
     url: "https://961shop.com/terms",
     siteName: "961shop",
+    images: [DEFAULT_OG_IMAGE],
     type: "website",
   },
   alternates: {
@@ -23,7 +25,7 @@ export const metadata: Metadata = {
   },
 };
 
-const LAST_UPDATED = "November 23, 2026";
+const LAST_UPDATED = "December 14, 2026";
 const SITE_NAME = "961shop";
 const SITE_URL = "https://961shop.com";
 const CONTACT_EMAIL = "support@961shop.com";
@@ -35,6 +37,7 @@ export default function TermsPage() {
       pageHeaderProps={{
         backButton: { label: "Back to Home", href: "/" },
         title: "Terms and Conditions",
+        titleAs: "p",
       }}
     >
       <div className="w-full max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
@@ -84,10 +87,12 @@ export default function TermsPage() {
           {/* 2. About Us */}
           <Section id="about" title="2. About 961shop">
             <p>
-              {SITE_NAME} is an online retail store specializing in computers,
-              peripherals, and tech gadgets, operating out of Lebanon. Our
-              website facilitates the browsing and purchase of products for
-              personal and professional use.
+              {SITE_NAME} is an online retail store for computers, peripherals,
+              and tech gadgets. It is owned and operated by{" "}
+              <strong>{CONTACT.operator}</strong>, {CONTACT.address.line1},{" "}
+              {CONTACT.address.line2}. In these Terms, &quot;we&quot;,
+              &quot;us&quot;, and &quot;our&quot; refer to {SITE_NAME} and its
+              operator.
             </p>
           </Section>
 
@@ -133,8 +138,10 @@ export default function TermsPage() {
                 warrant that all product descriptions are error-free.
               </li>
               <li>
-                All prices are listed in Lebanese Pounds (LBP) or USD as
-                displayed and are subject to change without prior notice.
+                All prices are listed in US Dollars (USD) and include VAT.
+                Delivery is free, so the price shown on the product page is
+                the total you pay. Prices may change without prior notice, but
+                a change never affects an order we have already confirmed.
               </li>
               <li>
                 We reserve the right to limit the quantity of any product
@@ -160,22 +167,25 @@ export default function TermsPage() {
                 the right to accept or decline any order at our discretion.
               </li>
               <li>
-                Order confirmation is sent via email. A binding contract is
-                formed once we confirm the order has been processed and payment
-                has been received.
+                We send an order confirmation by email and may contact you by
+                phone or WhatsApp to confirm the order and delivery address. A
+                binding contract is formed once we confirm the order.
               </li>
               <li>
-                We accept payment through methods listed at checkout. All
-                transactions are processed securely.
+                The only payment method is <strong>cash on delivery</strong>:
+                you pay the full order total in cash, in US Dollars, when the
+                order is handed to you. We do not take online, card, or advance
+                payments, and we never ask for card details.
               </li>
               <li>
-                You warrant that you are authorized to use the payment method
-                provided and that all billing information is accurate.
+                You agree to provide an accurate name, phone number, and
+                delivery address so that we can deliver your order.
               </li>
               <li>
                 We reserve the right to cancel orders in cases of suspected
-                fraud, pricing errors, or stock unavailability, issuing a full
-                refund where payment was collected.
+                fraud, pricing errors, or stock unavailability. Because payment
+                is collected only on delivery, a cancelled order costs you
+                nothing.
               </li>
             </ul>
           </Section>
@@ -302,8 +312,8 @@ export default function TermsPage() {
           {/* 10. Third-Party Links */}
           <Section id="third-party" title="10. Third-Party Links and Services">
             <p>
-              Our website may contain links to third-party websites, payment
-              processors, or services. These links are provided for convenience
+              Our website may contain links to third-party websites or
+              services, such as social media. These links are provided for convenience
               only. We have no control over, and assume no responsibility for,
               the content, privacy policies, or practices of any third-party
               sites. We encourage you to review the terms and privacy policies of
@@ -398,6 +408,10 @@ export default function TermsPage() {
               </p>
               <p>
                 <strong>Phone:</strong> {CONTACT_PHONE}
+              </p>
+              <p>
+                <strong>Address:</strong> {CONTACT.address.line1},{" "}
+                {CONTACT.address.line2}
               </p>
               <p>
                 <strong>Website:</strong>{" "}

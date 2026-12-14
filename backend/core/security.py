@@ -19,6 +19,9 @@ pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 # Token scheme
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="users/token", auto_error=False)
 
+ACCESS_TOKEN_TYPE = "access"
+
+
 class Token(BaseModel):
     access_token: str
     token_type: str = "bearer"
@@ -35,7 +38,11 @@ class TokenData(BaseModel):
 
 def verify_password(plain_password: str, hashed_password: str) -> bool:
     """Check if password matches hash"""
-    return pwd_context.verify(plain_password, hashed_password)
+    try:
+        return pwd_context.verify(plain_password, hashed_password)
+    except (ValueError, TypeError):
+        # Google sign-in accounts store a placeholder that is not a hash.
+        return False
 
 
 def get_password_hash(password: str) -> str:
@@ -71,19 +78,30 @@ def create_access_token(data: dict, expires_delta: Optional[timedelta] = None) -
         expire = datetime.now(timezone.utc) + expires_delta
     else:
         expire = datetime.now(timezone.utc) + timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES)
-    to_encode.update({"exp": expire, "is_admin": data.get("is_admin", False)})
+    to_encode.update({
+        "exp": expire,
+        "is_admin": data.get("is_admin", False),
+        "type": ACCESS_TOKEN_TYPE,
+    })
     return jwt.encode(to_encode, settings.SECRET_KEY, algorithm=settings.ALGORITHM)
 
 
 def decode_token(token: str) -> Optional[dict]:
-    """Verify and decode JWT"""
+    """Verify and decode an access token.
+
+    Email-verification tokens are signed with the same key, so any token
+    carrying another type is refused here. Tokens issued before the type
+    claim existed carry none and stay valid until they expire.
+    """
     if not token:
         return None
     try:
         payload = jwt.decode(token, settings.SECRET_KEY, algorithms=[settings.ALGORITHM])
-        return payload
     except JWTError:
         return None
+    if payload.get("type", ACCESS_TOKEN_TYPE) != ACCESS_TOKEN_TYPE:
+        return None
+    return payload
 
 
 async def get_current_user(

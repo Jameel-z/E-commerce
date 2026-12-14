@@ -22,8 +22,8 @@ const Footer: React.FC = () => {
               </span>
             </div>
             <p className="text-muted-foreground text-sm">
-              Your trusted source for computers and tech gadgets. Quality
-              products at competitive prices.
+              Online store for laptops, computers, networking, CCTV, and
+              accessories. Free delivery across Lebanon, cash on delivery.
             </p>
           </div>
 
@@ -164,7 +164,8 @@ const Footer: React.FC = () => {
             <span style={{ color: "#4285F4" }}>9</span>
             <span style={{ color: "#EA4335" }}>6</span>
             <span style={{ color: "#FBBC05" }}>1</span>
-            <span>shop</span>. All rights reserved.
+            <span>shop</span>, operated by {CONTACT.operator}. All rights
+            reserved.
           </p>
         </div>
       </div>

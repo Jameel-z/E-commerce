@@ -1,7 +1,9 @@
 # backend/services/image_services.py
+import io
 import os
 import shutil
 from fastapi import UploadFile, status, HTTPException
+from PIL import Image
 from pathlib import Path
 from core.config import settings
 import logging
@@ -19,6 +21,38 @@ MAX_VIDEO_SIZE = 50 * 1024 * 1024     # 50 MB (videos)
 DEFAULT_PAGE_SIZE = 1000
 MAX_PAGE_SIZE = 1000
 
+# The stored extension decides the Content-Type the file is served with, so it
+# comes from the verified content, never from the uploaded file name.
+IMAGE_FORMAT_EXTENSIONS = {"JPEG": ".jpg", "PNG": ".png", "WEBP": ".webp"}
+VIDEO_MIME_EXTENSIONS = {
+    "video/mp4": ".mp4",
+    "video/webm": ".webm",
+    "video/ogg": ".ogv",
+    "video/quicktime": ".mov",
+}
+
+
+def verified_image_extension(content: bytes) -> str:
+    """Extension for ``content`` if it really is a JPEG, PNG or WebP image."""
+    if len(content) > MAX_FILE_SIZE:
+        raise HTTPException(
+            status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+            detail=f"File too large. Max size: {MAX_FILE_SIZE // (1024 * 1024)}MB",
+        )
+    try:
+        with Image.open(io.BytesIO(content)) as image:
+            image_format = image.format
+            image.verify()
+    except Exception:
+        image_format = None
+    extension = IMAGE_FORMAT_EXTENSIONS.get(image_format or "")
+    if extension is None:
+        raise HTTPException(
+            status_code=status.HTTP_415_UNSUPPORTED_MEDIA_TYPE,
+            detail="Unsupported file type. Allowed: JPEG, PNG, WebP.",
+        )
+    return extension
+
 
 
 class ImageService:
@@ -32,23 +66,17 @@ class ImageService:
         logger.info(f"Creating directory: {product_dir}")
         product_dir.mkdir(parents=True, exist_ok=True)
 
-        # Generate safe filename
-        ext = Path(file.filename).suffix.lower()
+        content = await file.read()
+        ext = verified_image_extension(content)
         filename = f"img_{os.urandom(4).hex()}{ext}"
         save_path = product_dir / filename
-        logger.info(f"Saving file to: {save_path}")
 
-        # Save file
         try:
             with open(save_path, "wb") as buffer:
-                content = await file.read()
-                logger.info(f"Read {len(content)} bytes from uploaded file")
                 buffer.write(content)
-                logger.info(f"Successfully saved file: {save_path}")
-
+            logger.info(f"Saved product image: {save_path} ({len(content)} bytes)")
             return f"/products/{product_id}/{filename}"
         except Exception as e:
-            # Cleanup partial file
             try:
                 if save_path.exists():
                     save_path.unlink()
@@ -56,18 +84,19 @@ class ImageService:
                 pass
             logger.error(f"Failed to save product image: {str(e)}")
             raise HTTPException(status_code=500, detail="Failed to save image")
-    
+
     @staticmethod
     async def save_category_image(file: UploadFile, category_id: int) -> str:
         """Save category image and return relative path"""
         category_dir = Path(settings.STATIC_DIR) / "categories" / str(category_id)
         category_dir.mkdir(parents=True, exist_ok=True)
-        ext = Path(file.filename).suffix.lower()
+        content = await file.read()
+        ext = verified_image_extension(content)
         filename = f"img_{os.urandom(4).hex()}{ext}"
         save_path = category_dir / filename
         try:
             with open(save_path, "wb") as buffer:
-                buffer.write(await file.read())
+                buffer.write(content)
             return f"/categories/{category_id}/{filename}"
         except Exception as e:
             if save_path.exists():
@@ -119,17 +148,20 @@ class ImageService:
         banner_dir = Path(settings.STATIC_DIR) / "banners"
         banner_dir.mkdir(parents=True, exist_ok=True)
 
-        ext = Path(file.filename or "file").suffix.lower() or (".mp4" if media_type == "video" else ".jpg")
+        content = await file.read()
+        if len(content) > max_size:
+            raise HTTPException(
+                status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+                detail=f"File too large. Max: {max_size // (1024 * 1024)} MB",
+            )
+        if media_type == "image":
+            ext = verified_image_extension(content)
+        else:
+            ext = VIDEO_MIME_EXTENSIONS[content_type]
         filename = f"banner_{os.urandom(6).hex()}{ext}"
         save_path = banner_dir / filename
 
         try:
-            content = await file.read()
-            if len(content) > max_size:
-                raise HTTPException(
-                    status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
-                    detail=f"File too large. Max: {max_size // (1024 * 1024)} MB",
-                )
             with open(save_path, "wb") as buf:
                 buf.write(content)
             return f"/banners/{filename}", media_type
@@ -157,17 +189,11 @@ class ImageService:
                 detail=f"Unsupported file type. Allowed: {', '.join(ALLOWED_MIME_TYPES)}"
             )
         
-        # Check file size without reading entire file
-        file.file.seek(0, 2)
-        file_size = file.file.tell()
-        file.file.seek(0)
-        
-        if file_size > MAX_FILE_SIZE:
-            raise HTTPException(
-                status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
-                detail=f"File too large. Max size: {MAX_FILE_SIZE//(1024*1024)}MB"
-            )
-        
+        # The declared type comes from the client; the bytes decide.
+        content = await file.read()
+        verified_image_extension(content)
+        await file.seek(0)
+
         return file
     
 

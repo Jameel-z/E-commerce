@@ -223,11 +223,12 @@ class PaymentMethodsResponse(BaseSchema):
     )
 
 class GuestCartItemRequest(BaseModel):
-    product_id: int
-    quantity: int
+    product_id: int = Field(gt=0)
+    # A zero or negative quantity would lower the cart total at checkout.
+    quantity: int = Field(gt=0, le=1000)
 
 class GuestCartMergeRequest(BaseModel):
-    items: List[GuestCartItemRequest]
+    items: List[GuestCartItemRequest] = Field(max_length=200)
     
     class Config:
         json_schema_extra = {

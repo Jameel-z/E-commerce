@@ -1,6 +1,7 @@
 import { Metadata } from "next";
 import { UnifiedLayout } from "@/shared/components";
 import Link from "next/link";
+import { CONTACT, DEFAULT_OG_IMAGE } from "@/shared/constants/config";
 
 const META_DESCRIPTION =
   "961shop accepts returns only for defective, damaged, or incorrect items reported within 48 hours of delivery, with free collection and a replacement or full refund. Product warranties are serviced by the distributor in Lebanon through 961shop.";
@@ -13,6 +14,7 @@ export const metadata: Metadata = {
     description: META_DESCRIPTION,
     url: "https://961shop.com/return-policy",
     siteName: "961shop",
+    images: [DEFAULT_OG_IMAGE],
     type: "website",
   },
   alternates: {
@@ -20,7 +22,7 @@ export const metadata: Metadata = {
   },
 };
 
-const LAST_UPDATED = "November 28, 2026";
+const LAST_UPDATED = "December 14, 2026";
 const SITE_NAME = "961shop";
 const SITE_URL = "https://961shop.com";
 const CONTACT_EMAIL = "support@961shop.com";
@@ -33,6 +35,7 @@ export default function ReturnPolicyPage() {
       pageHeaderProps={{
         backButton: { label: "Back to Home", href: "/" },
         title: "Return & Warranty Policy",
+        titleAs: "p",
       }}
     >
       <div className="w-full max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
@@ -43,8 +46,8 @@ export default function ReturnPolicyPage() {
           </h1>
           <p className="text-sm text-muted-foreground">Last updated: {LAST_UPDATED}</p>
           <p className="mt-3 text-muted-foreground text-sm leading-relaxed">
-            At {SITE_NAME}, we want you to be completely satisfied with your purchase.
-            If you are not happy with your order, we are here to help.
+            This page explains which items {SITE_NAME} takes back, how to report a
+            problem, how refunds are paid, and how product warranties work.
           </p>
         </div>
 
@@ -91,7 +94,11 @@ export default function ReturnPolicyPage() {
                 Once we receive and check it, we send you a replacement or give you a{" "}
                 <strong>full refund</strong>.
               </li>
-              <li>Refunds are processed within <strong>5–7 business days</strong>.</li>
+              <li>
+                Refunds are paid in <strong>cash, in US Dollars</strong>, the same way
+                you paid, within <strong>5–7 business days</strong> of us receiving the
+                item.
+              </li>
             </ul>
           </Section>
 
@@ -159,6 +166,10 @@ export default function ReturnPolicyPage() {
                 </a>
               </p>
               <p><strong>Phone:</strong> {CONTACT_PHONE}</p>
+              <p>
+                <strong>Address:</strong> {CONTACT.address.line1},{" "}
+                {CONTACT.address.line2}
+              </p>
               <p><strong>Website:</strong>{" "}
                 <a href={SITE_URL} className="text-primary underline underline-offset-2">
                   {SITE_URL}

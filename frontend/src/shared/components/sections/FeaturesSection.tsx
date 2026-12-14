@@ -1,6 +1,7 @@
 "use client";
 
-import { Star, Truck, CreditCard } from "lucide-react";
+import Link from "next/link";
+import { Banknote, Truck, Undo2 } from "lucide-react";
 
 export function FeaturesSection() {
   return (
@@ -11,27 +12,35 @@ export function FeaturesSection() {
             <div className="bg-secondary/10 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
               <Truck className="h-8 w-8 text-secondary" />
             </div>
+            <h3 className="text-xl font-semibold mb-2">Free Delivery</h3>
+            <p className="text-muted-foreground">
+              To all regions of Lebanon, within 1–4 business days.{" "}
+              <Link href="/shipping-policy" className="underline underline-offset-2 hover:text-foreground">
+                Shipping policy
+              </Link>
+            </p>
+          </div>
+          <div className="text-center">
+            <div className="bg-secondary/10 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
+              <Banknote className="h-8 w-8 text-secondary" />
+            </div>
             <h3 className="text-xl font-semibold mb-2">Cash on Delivery</h3>
             <p className="text-muted-foreground">
-              Pay when you receive your order
+              Pay in cash, in US Dollars, when you receive your order. Prices
+              include VAT.
             </p>
           </div>
           <div className="text-center">
             <div className="bg-secondary/10 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
-              <CreditCard className="h-8 w-8 text-secondary" />
+              <Undo2 className="h-8 w-8 text-secondary" />
             </div>
-            <h3 className="text-xl font-semibold mb-2">Easy Payment</h3>
+            <h3 className="text-xl font-semibold mb-2">Defective Item Returns</h3>
             <p className="text-muted-foreground">
-              Simple cash payment on delivery
-            </p>
-          </div>
-          <div className="text-center">
-            <div className="bg-secondary/10 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
-              <Star className="h-8 w-8 text-secondary" />
-            </div>
-            <h3 className="text-xl font-semibold mb-2">Top Quality</h3>
-            <p className="text-muted-foreground">
-              Premium products, guaranteed quality
+              Report a defective, damaged, or wrong item within 48 hours for a
+              replacement or full refund.{" "}
+              <Link href="/return-policy" className="underline underline-offset-2 hover:text-foreground">
+                Return policy
+              </Link>
             </p>
           </div>
         </div>

@@ -74,6 +74,7 @@ class ProductCRUD(CRUDBase[Product, ProductCreate, ProductUpdate]):
                 Product.condition,
                 Product.vat,
                 Product.created_at,
+                Product.updated_at,
                 is_on_sale_expr,
                 discount_percentage_expr
             )
