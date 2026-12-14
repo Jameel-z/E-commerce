@@ -4,7 +4,7 @@ import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Search, ChevronDown, ChevronRight, Phone, LayoutGrid, ShoppingBag, Menu, X, ArrowRight } from "lucide-react";
-import { apiClient } from "@/lib/api";
+import { apiClient, STOREFRONT_CATEGORIES } from "@/lib/api";
 import type { Category, Product } from "@/shared/types";
 import { getProductImageUrl } from "@/shared/utils/image";
 
@@ -26,7 +26,7 @@ export function SecondaryNav() {
   const searchRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    apiClient.getCategoryTree().then(setTree).catch(() => {});
+    apiClient.getCategoryTree(STOREFRONT_CATEGORIES).then(setTree).catch(() => {});
   }, []);
 
   useEffect(() => {

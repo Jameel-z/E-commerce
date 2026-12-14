@@ -57,6 +57,18 @@ export interface Banner {
 // API CLIENT CLASS
 // ========================================
 
+export interface CategoryListOptions {
+  /** Leave out categories with no products of their own or in a sub-category. */
+  withProducts?: boolean;
+}
+
+/** What shoppers see: a category with nothing to buy is never listed. */
+export const STOREFRONT_CATEGORIES: CategoryListOptions = { withProducts: true };
+
+function categoryQuery(options?: CategoryListOptions): string {
+  return options?.withProducts ? "?with_products=true" : "";
+}
+
 class ApiClient {
   /**
    * Get authentication headers for API requests
@@ -421,12 +433,12 @@ class ApiClient {
   /**
    * Get all categories - matches backend /categories/ GET endpoint
    */
-  async getCategories(): Promise<Category[]> {
-    return this.request<Category[]>("/categories/");
+  async getCategories(options?: CategoryListOptions): Promise<Category[]> {
+    return this.request<Category[]>(`/categories/${categoryQuery(options)}`);
   }
 
-  async getCategoryTree(): Promise<Category[]> {
-    return this.request<Category[]>("/categories/tree");
+  async getCategoryTree(options?: CategoryListOptions): Promise<Category[]> {
+    return this.request<Category[]>(`/categories/tree${categoryQuery(options)}`);
   }
 
   /**
@@ -673,8 +685,8 @@ class ApiClient {
     });
   }
 
-  async getFeaturedCategories(): Promise<Category[]> {
-    return this.request<Category[]>("/categories/featured");
+  async getFeaturedCategories(options?: CategoryListOptions): Promise<Category[]> {
+    return this.request<Category[]>(`/categories/featured${categoryQuery(options)}`);
   }
 
   async setCategoryFeatured(id: number, show_on_homepage: boolean, homepage_order: number): Promise<Category> {
@@ -684,8 +696,8 @@ class ApiClient {
     });
   }
 
-  async getCategoryRows(): Promise<Category[]> {
-    return this.request<Category[]>("/categories/category-rows");
+  async getCategoryRows(options?: CategoryListOptions): Promise<Category[]> {
+    return this.request<Category[]>(`/categories/category-rows${categoryQuery(options)}`);
   }
 
   async setCategoryRow(id: number, show_category_row: boolean, category_row_order: number): Promise<Category> {

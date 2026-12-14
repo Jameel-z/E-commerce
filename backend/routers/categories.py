@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException, status, Path, File, Form, UploadFile, Body
+from fastapi import APIRouter, Depends, HTTPException, status, Path, File, Form, Query, UploadFile, Body
 from fastapi.encoders import jsonable_encoder
 from typing import Optional, Union
 from sqlalchemy.orm import Session
@@ -12,8 +12,40 @@ from core.cache import cache_get, cache_set, cache_delete
 from schemas.user import User
 from services.image_services import ImageService, FileValidator
 
+CATEGORY_CACHE_KEYS = ("categories:all", "categories:featured", "categories:rows", "categories:tree")
+STOCKED_SUFFIX = ":stocked"
+
+WithProducts = Query(
+    False,
+    description="Only categories that have products, directly or in a sub-category.",
+)
+
+
 def _invalidate_category_cache():
-    cache_delete("categories:all", "categories:featured", "categories:rows", "categories:tree")
+    cache_delete(*CATEGORY_CACHE_KEYS, *(key + STOCKED_SUFFIX for key in CATEGORY_CACHE_KEYS))
+
+
+def _only_stocked(categories: list[dict], stocked_ids: set[int]) -> list[dict]:
+    """Drop categories with no products of their own and none in their
+    sub-categories, so the storefront never links to an empty listing."""
+    kept = []
+    for category in categories:
+        children = _only_stocked(category.get("children") or [], stocked_ids)
+        if category["id"] in stocked_ids or children:
+            kept.append({**category, "children": children})
+    return kept
+
+
+def _cached_categories(db: Session, key: str, with_products: bool, load) -> list[dict]:
+    cache_key = key + STOCKED_SUFFIX if with_products else key
+    cached = cache_get(cache_key)
+    if cached is not None:
+        return cached
+    data = jsonable_encoder(load())
+    if with_products:
+        data = _only_stocked(data, category_crud.ids_with_products(db))
+    cache_set(cache_key, data, ttl=300)
+    return data
 
 class HomepageToggle(PydanticBaseModel):
     show_on_homepage: bool
@@ -38,60 +70,44 @@ router = APIRouter(
 )
 
 @router.get("/", response_model=list[Category], status_code=status.HTTP_200_OK)
-def get_categories(db: Session = Depends(get_db)):
+def get_categories(with_products: bool = WithProducts, db: Session = Depends(get_db)):
     """Flat list of all categories (public)."""
-    cached = cache_get("categories:all")
-    if cached is not None:
-        return cached
-    result = category_crud.get_multi(db)
-    data = jsonable_encoder(result)
-    cache_set("categories:all", data, ttl=300)
-    return data
+    return _cached_categories(db, "categories:all", with_products, lambda: category_crud.get_multi(db))
 
 @router.get("/category-rows", response_model=list[Category], status_code=status.HTTP_200_OK)
-def get_category_rows(db: Session = Depends(get_db)):
+def get_category_rows(with_products: bool = WithProducts, db: Session = Depends(get_db)):
     """Parent categories with show_category_row=True, ordered by category_row_order."""
-    cached = cache_get("categories:rows")
-    if cached is not None:
-        return cached
     from models.category import Category as CategoryModel
-    result = (
-        db.query(CategoryModel)
-        .filter(CategoryModel.show_category_row == True, CategoryModel.parent_id == None)
-        .order_by(CategoryModel.category_row_order)
-        .all()
-    )
-    data = jsonable_encoder(result)
-    cache_set("categories:rows", data, ttl=300)
-    return data
+
+    def load():
+        return (
+            db.query(CategoryModel)
+            .filter(CategoryModel.show_category_row == True, CategoryModel.parent_id == None)
+            .order_by(CategoryModel.category_row_order)
+            .all()
+        )
+
+    return _cached_categories(db, "categories:rows", with_products, load)
 
 @router.get("/featured", response_model=list[Category], status_code=status.HTTP_200_OK)
-def get_featured_categories(db: Session = Depends(get_db)):
+def get_featured_categories(with_products: bool = WithProducts, db: Session = Depends(get_db)):
     """Categories marked to show on homepage, ordered by homepage_order."""
-    cached = cache_get("categories:featured")
-    if cached is not None:
-        return cached
     from models.category import Category as CategoryModel
-    result = (
-        db.query(CategoryModel)
-        .filter(CategoryModel.show_on_homepage == True)
-        .order_by(CategoryModel.homepage_order)
-        .all()
-    )
-    data = jsonable_encoder(result)
-    cache_set("categories:featured", data, ttl=300)
-    return data
+
+    def load():
+        return (
+            db.query(CategoryModel)
+            .filter(CategoryModel.show_on_homepage == True)
+            .order_by(CategoryModel.homepage_order)
+            .all()
+        )
+
+    return _cached_categories(db, "categories:featured", with_products, load)
 
 @router.get("/tree", response_model=list[Category], status_code=status.HTTP_200_OK)
-def get_category_tree(db: Session = Depends(get_db)):
+def get_category_tree(with_products: bool = WithProducts, db: Session = Depends(get_db)):
     """Tree of top-level categories with their children (public)."""
-    cached = cache_get("categories:tree")
-    if cached is not None:
-        return cached
-    result = category_crud.get_tree(db)
-    data = jsonable_encoder(result)
-    cache_set("categories:tree", data, ttl=300)
-    return data
+    return _cached_categories(db, "categories:tree", with_products, lambda: category_crud.get_tree(db))
 
 @router.post("/", response_model=Category, status_code=status.HTTP_201_CREATED, dependencies=[Depends(require_admin)])
 async def create_category(

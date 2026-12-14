@@ -19,7 +19,7 @@ import {
 import { Button } from "@/shared/components/ui/button";
 import { X, SlidersHorizontal } from "lucide-react";
 import { cn, getPriceRange, hasActiveFilters } from "@/shared/utils";
-import { apiClient } from "@/lib/api";
+import { apiClient, STOREFRONT_CATEGORIES } from "@/lib/api";
 
 interface ProductFiltersPanelProps {
   filters: ProductFiltersState;
@@ -41,7 +41,7 @@ export function ProductFiltersPanel({
 
   useEffect(() => {
     apiClient
-      .getCategoryTree()
+      .getCategoryTree(STOREFRONT_CATEGORIES)
       .then(setCategories)
       .catch(() => {})
       .finally(() => setIsLoading(false));

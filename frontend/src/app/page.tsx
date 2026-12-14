@@ -37,9 +37,9 @@ async function fetchJson<T>(path: string): Promise<T | null> {
 }
 
 async function fetchCategories(): Promise<Category[]> {
-  const featured = await fetchJson<Category[]>("/categories/featured");
+  const featured = await fetchJson<Category[]>("/categories/featured?with_products=true");
   if (featured && featured.length >= 2) return featured;
-  return (await fetchJson<Category[]>("/categories/")) ?? [];
+  return (await fetchJson<Category[]>("/categories/?with_products=true")) ?? [];
 }
 
 export default async function HomePage() {

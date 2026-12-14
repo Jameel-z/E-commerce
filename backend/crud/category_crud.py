@@ -29,4 +29,15 @@ class CategoryCRUD(CRUDBase[Category, CategoryCreate, CategoryUpdate]):
             .all()
         )
 
+    def ids_with_products(self, db: Session) -> set[int]:
+        """IDs of categories that have at least one product directly in them."""
+        from models.product import Product
+        rows = (
+            db.query(Product.category_id)
+            .filter(Product.category_id.isnot(None))
+            .distinct()
+            .all()
+        )
+        return {row[0] for row in rows}
+
 category_crud = CategoryCRUD(Category)

@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { apiClient } from "@/lib/api";
+import { apiClient, STOREFRONT_CATEGORIES } from "@/lib/api";
 import { getImageUrl } from "@/shared/utils/image";
 import type { Category } from "@/shared/types";
 
@@ -35,12 +35,12 @@ export function ShopByCategoriesSection({ initialCategories }: { initialCategori
   useEffect(() => {
     if (hasServerData) return;
     apiClient
-      .getFeaturedCategories()
+      .getFeaturedCategories(STOREFRONT_CATEGORIES)
       .then((cats) => {
         if (cats.length >= 2) {
           setCategories(cats);
         } else {
-          return apiClient.getCategories().then(setCategories);
+          return apiClient.getCategories(STOREFRONT_CATEGORIES).then(setCategories);
         }
       })
       .catch(() => {})

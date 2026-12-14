@@ -6,7 +6,7 @@ import Link from "next/link";
 import { ChevronRight, ShoppingCart, Package, Check } from "lucide-react";
 import { Swiper, SwiperSlide } from "swiper/react";
 import "swiper/css";
-import { apiClient, type Product, type Category } from "@/lib/api";
+import { apiClient, STOREFRONT_CATEGORIES, type Product, type Category } from "@/lib/api";
 import { getProductImageUrl } from "@/shared/utils/image";
 import { formatPrice } from "@/shared/utils/product.utils";
 import { useCart } from "@/shared/hooks/use-cart";
@@ -261,7 +261,7 @@ export function CategoryProductRowsSection() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    apiClient.getCategoryRows()
+    apiClient.getCategoryRows(STOREFRONT_CATEGORIES)
       .then(setCategories)
       .catch(() => {})
       .finally(() => setLoading(false));

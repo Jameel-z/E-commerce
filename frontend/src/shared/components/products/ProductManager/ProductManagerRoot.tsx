@@ -9,7 +9,7 @@ import React, { ReactNode, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useProducts } from "@/shared/hooks/useProducts";
 import { useProductFilters } from "@/shared/hooks/useProductFilters";
-import { apiClient } from "@/lib/api";
+import { apiClient, STOREFRONT_CATEGORIES } from "@/lib/api";
 import { Category } from "@/shared/types/api.types";
 import { ProductManagerProvider } from "./ProductManagerContext";
 import { ProductFiltersState, SortOption } from "@/shared/types/product.types";
@@ -53,7 +53,7 @@ export function ProductManagerRoot({
   const [categoryTree, setCategoryTree] = useState<Category[]>([]);
 
   useEffect(() => {
-    apiClient.getCategoryTree().then(setCategoryTree).catch(() => {});
+    apiClient.getCategoryTree(STOREFRONT_CATEGORIES).then(setCategoryTree).catch(() => {});
   }, []);
 
   const {

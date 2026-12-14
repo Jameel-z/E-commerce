@@ -17,6 +17,8 @@ from core.sanitize import html_to_text
 def _invalidate_product_cache():
     cache_delete("products:featured")
     cache_delete_pattern("products:list:*")
+    # Which categories count as non-empty depends on the products in them.
+    cache_delete_pattern("categories:*:stocked")
 from schemas.product import (
     ProductCreate,
     ProductUpdate,

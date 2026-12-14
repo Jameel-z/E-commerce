@@ -46,7 +46,7 @@ async function fetchList<T>(path: string): Promise<T[] | null> {
 const getCatalog = cache(async (): Promise<Catalog | null> => {
   const [products, categoryTree] = await Promise.all([
     fetchList<Product>("/products/?per_page=1000"),
-    fetchList<Category>("/categories/tree"),
+    fetchList<Category>("/categories/tree?with_products=true"),
   ]);
   if (!products || !categoryTree) return null;
   return { products, categoryTree };
